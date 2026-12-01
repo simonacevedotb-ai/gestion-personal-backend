@@ -1,0 +1,89 @@
+// Controlador de OAuth 2.0. Las rutas de inicio y callback responden con redirecciones;
+// el resto responde JSON como el resto de la API.
+import { ErrorOAuth } from '../errores/errores.js';
+import { Logger } from '../utilidades/logger.js';
+import { paginaResultadoOAuth } from '../vistas/paginaResultadoOAuth.js';
+
+const logger = Logger.obtenerInstancia();
+
+export class ControladorOAuth {
+  #servicio;
+  #appRedirectUrl;
+
+  constructor(servicioOAuth, { appRedirectUrl }) {
+    this.#servicio = servicioOAuth;
+    this.#appRedirectUrl = appRedirectUrl;
+  }
+
+  // GET /api/auth/google y /api/auth/facebook
+  iniciar = (proveedor) => async (req, res, next) => {
+    try {
+      const urlProveedor = await this.#servicio.iniciar(proveedor);
+      res.redirect(302, urlProveedor);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  // GET /api/auth/google/callback y /api/auth/facebook/callback
+  // Siempre termina en APP_REDIRECT_URL: con ?codigo=... si salió bien o con
+  // ?error=...&mensaje=... si la persona canceló o algo falló.
+  callback = (proveedor) => async (req, res) => {
+    try {
+      const codigo = await this.#servicio.procesarCallback(proveedor, req.query);
+      res.redirect(302, this.#urlApp({ codigo }));
+    } catch (error) {
+      const conocido = error instanceof ErrorOAuth || error?.estado < 500;
+      if (!conocido) logger.error('Falló el callback de OAuth', { proveedor, error });
+      res.redirect(
+        302,
+        this.#urlApp({
+          error: error instanceof ErrorOAuth ? error.codigo : conocido ? 'solicitud_invalida' : 'error_interno',
+          mensaje: conocido ? error.message : 'No fue posible iniciar sesión. Intente de nuevo.',
+        }),
+      );
+    }
+  };
+
+  // POST /api/auth/oauth/token { codigo }
+  canjearCodigo = async (req, res, next) => {
+    try {
+      res.status(200).json(await this.#servicio.canjearCodigo(req.body));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  // GET /api/auth/oauth/resultado?codigo=... — para probar desde el navegador sin la app.
+  mostrarResultado = (req, res) => {
+    const { codigo, error, mensaje } = req.query;
+    const textoError = typeof error === 'string' ? error : null;
+    const textoCodigo = typeof codigo === 'string' ? codigo : null;
+
+    if (textoError || !textoCodigo) {
+      const cuerpo = {
+        error: typeof mensaje === 'string' ? mensaje : 'No se recibió un código de inicio de sesión',
+        detalles: textoError ? [{ codigo: textoError }] : [],
+      };
+      return res.status(400).format({
+        html: () => res.send(paginaResultadoOAuth({ error: cuerpo.error, codigoError: textoError })),
+        default: () => res.json(cuerpo),
+      });
+    }
+
+    return res.status(200).format({
+      html: () => res.send(paginaResultadoOAuth({ codigo: textoCodigo })),
+      default: () =>
+        res.json({
+          codigo: textoCodigo,
+          mensaje: 'Envíe este código a POST /api/auth/oauth/token antes de 5 minutos para recibir el JWT.',
+        }),
+    });
+  };
+
+  #urlApp(parametros) {
+    const url = new URL(this.#appRedirectUrl);
+    for (const [clave, valor] of Object.entries(parametros)) url.searchParams.set(clave, valor);
+    return url.toString();
+  }
+}
