@@ -429,12 +429,14 @@ Uso:
 
 ## 14. Evidencias
 
-Capturas en [`docs/evidencias/`](docs/evidencias/), sin secretos visibles:
+Capturas en [`docs/evidencias/`](docs/evidencias/), sin secretos visibles. Todas se tomaron contra los servicios desplegados en Render.
 
-- Despliegue de cada servicio en Render mostrando su rama.
-- Registro y correo de verificación recibido.
-- Ingreso con Google.
-- Ingreso con Facebook.
-- Una operación de cada recurso (personas, teléfonos, redes, perfiles).
-- Errores controlados (400, 401, 403, 409).
-- Reporte PDF descargado.
+| Qué se evidencia | Capturas |
+|---|---|
+| Despliegue de cada servicio en Render mostrando su rama | [01 autenticación](docs/evidencias/01_render_srv-autenticacion.jpg) · [02 gestión](docs/evidencias/02_render_srv-gestion.jpg) · [03 reportes](docs/evidencias/03_render_srv-reportes.jpg) |
+| Ingreso con Google | [04 elegir cuenta](docs/evidencias/04_google_elegir_cuenta.jpg) · [05 inicio correcto](docs/evidencias/05_google_inicio_correcto.jpg) |
+| Ingreso con Facebook | [06 consentimiento](docs/evidencias/06_facebook_consentimiento.jpg) · [07 inicio correcto](docs/evidencias/07_facebook_inicio_correcto.jpg) |
+| Registro y correo de verificación recibido | [08 correo](docs/evidencias/08_correo_verificacion.jpg) · [09 registro en Postman](docs/evidencias/09_postman_registro.jpg) |
+| Una operación de cada recurso | [10 persona](docs/evidencias/10_postman_crear_persona.jpg) · [11 teléfono](docs/evidencias/11_postman_crear_telefono.jpg) · [12 red social](docs/evidencias/12_postman_crear_red_social.jpg) · [13 perfil social](docs/evidencias/13_postman_crear_perfil_social.jpg) |
+| Errores controlados | [14 error 400](docs/evidencias/14_error_400_datos_invalidos.jpg) · [15 error 401](docs/evidencias/15_error_401_sin_token.jpg) · [16 error 403](docs/evidencias/16_error_403_correo_sin_verificar.jpg) · [17 error 409](docs/evidencias/17_error_409_registro_duplicado.jpg) |
+| Reporte PDF descargado | [18 reporte en Postman](docs/evidencias/18_reporte_pdf.jpg) · [PDF de ejemplo](docs/reporte_ejemplo.pdf) |
