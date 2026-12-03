@@ -226,7 +226,7 @@ Scopes que se piden: `email,public_profile`. Si la cuenta de Facebook no entrega
      Si no creaste una cuenta, ignora este mensaje.
      ```
    Copiar el **Template ID**.
-4. **Account → General**: copiar la **Public Key**. **Account → Security**: copiar la **Private Key** y activar **"Allow EmailJS API for non-browser applications"** (sin esto, EmailJS rechaza los envíos desde el servidor).
+4. **Account → General**: copiar la **Public Key** y la **Private Key**. **Account → Security → API Settings**: elegir **Server-side** y guardar con **Save Changes**. Con el modo por defecto (*Client-side*), EmailJS rechaza los envíos desde el servidor con un error 403.
 
 Variables que envía el backend a la plantilla: `to_email`, `to_name`, `asunto`, `codigo`, `enlace`, `minutos`.
 Plan gratuito: 200 envíos al mes y 1 petición por segundo. El envío se hace por HTTPS desde el backend con `@emailjs/nodejs`, así que no le afecta el bloqueo de SMTP de Render.
