@@ -74,9 +74,9 @@ flowchart LR
 | Rama | Contenido | Plataforma | Dirección pública |
 |---|---|---|---|
 | `main` | README, scripts SQL, colección de Postman, evidencias | No se despliega | — |
-| `srv-autenticacion` | Solo el microservicio de autenticación | Render | `https://srv-autenticacion-XXXX.onrender.com` _(pendiente)_ |
-| `srv-gestion` | Solo el microservicio de gestión de personal | Render | `https://srv-gestion-XXXX.onrender.com` _(pendiente)_ |
-| `srv-reportes` | Solo el microservicio de reportes | Render | `https://srv-reportes-XXXX.onrender.com` _(pendiente)_ |
+| `srv-autenticacion` | Solo el microservicio de autenticación | Render | https://srv-autenticacion-1e5m.onrender.com |
+| `srv-gestion` | Solo el microservicio de gestión de personal | Render | https://srv-gestion-svkx.onrender.com |
+| `srv-reportes` | Solo el microservicio de reportes | Render | https://srv-reportes-12pj.onrender.com |
 
 Las ramas de servicio tienen en la raíz `package.json`, `.env.example`, `.gitignore`, `README.md` y `src/`. **No se fusionan entre sí ni con `main`.**
 
@@ -145,13 +145,13 @@ Cada rama trae un `.env.example` sin secretos. El `.env` real está en `.gitigno
 |---|---|---|
 | `PORT` | `3001` | Puerto (Render lo asigna solo) |
 | `NODE_ENV` | `production` | En producción el correo no se simula |
-| `PUBLIC_URL` | `https://srv-autenticacion-XXXX.onrender.com` | Dirección pública del servicio. Con ella se arman las URL de retorno de OAuth y el enlace del correo. En Render se toma sola de `RENDER_EXTERNAL_URL` si se deja vacía |
+| `PUBLIC_URL` | `https://srv-autenticacion-1e5m.onrender.com` | Dirección pública del servicio. Con ella se arman las URL de retorno de OAuth y el enlace del correo. En Render se toma sola de `RENDER_EXTERNAL_URL` si se deja vacía |
 | `CORS_ORIGINS` | `*` | Orígenes permitidos, separados por coma |
 | `DATABASE_URL` | `postgresql://postgres.ref:clave@...pooler.supabase.com:5432/postgres` | Session pooler de Supabase |
 | `DB_SSL` / `DB_PREPARE` | `true` / `true` | Ver sección 4 |
 | `JWT_SECRET` | _(cadena aleatoria larga)_ | **Igual en los tres servicios** |
 | `JWT_EXPIRES_IN` | `2h` | Duración del token |
-| `APP_REDIRECT_URL` | `https://srv-autenticacion-XXXX.onrender.com/api/auth/oauth/resultado` | A dónde vuelve OAuth con `?codigo=`. Para la revisión en clase: el enlace profundo de la app (por ejemplo `miapp://auth`) |
+| `APP_REDIRECT_URL` | `https://srv-autenticacion-1e5m.onrender.com/api/auth/oauth/resultado` | A dónde vuelve OAuth con `?codigo=`. Para la revisión en clase: el enlace profundo de la app (por ejemplo `miapp://auth`) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | | Credenciales OAuth de Google |
 | `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` | | Credenciales de la app de Meta |
 | `FACEBOOK_GRAPH_VERSION` | `v23.0` | Versión de la Graph API |
@@ -178,7 +178,7 @@ Cada rama trae un `.env.example` sin secretos. El `.env` real está en `.gitigno
 | `CORS_ORIGINS` | `*` | |
 | `ZONA_HORARIA` | `America/Bogota` | Fecha y hora del reporte |
 | `JWT_SECRET` | _(el mismo)_ | Para verificar el token |
-| `GESTION_URL` | `https://srv-gestion-XXXX.onrender.com` | Dirección pública de `srv-gestion` |
+| `GESTION_URL` | `https://srv-gestion-svkx.onrender.com` | Dirección pública de `srv-gestion` |
 | `GESTION_TIMEOUT_MS` | `75000` | Tiempo máximo de espera (Render gratuito tarda ~1 min en despertar) |
 | `GESTION_REINTENTOS` | `1` | Reintentos si gestión no responde o responde 5xx |
 
@@ -190,7 +190,7 @@ Cada rama trae un `.env.example` sin secretos. El `.env` real está en `.gitigno
 2. **APIs y servicios → Pantalla de consentimiento de OAuth**: tipo *Externo*, nombre de la app y correo de soporte. Mientras esté en modo *Prueba*, agregar en **Usuarios de prueba** las cuentas que van a iniciar sesión.
 3. **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**.
 4. En **URI de redireccionamiento autorizados**:
-   - `https://srv-autenticacion-XXXX.onrender.com/api/auth/google/callback`
+   - `https://srv-autenticacion-1e5m.onrender.com/api/auth/google/callback`
    - `http://localhost:3001/api/auth/google/callback` (para pruebas locales)
 5. Copiar el **ID de cliente** y el **secreto** en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
 
@@ -200,7 +200,7 @@ Scopes que se piden: `openid email profile`.
 
 1. En [developers.facebook.com](https://developers.facebook.com), **Crear app** con el caso de uso *Autenticar y solicitar datos a usuarios con el inicio de sesión con Facebook*.
 2. En los permisos del caso de uso, agregar **`email`** (`public_profile` viene por defecto).
-3. **Inicio de sesión con Facebook → Configuración → URI de redireccionamiento de OAuth válidos**: `https://srv-autenticacion-XXXX.onrender.com/api/auth/facebook/callback`
+3. **Inicio de sesión con Facebook → Configuración → URI de redireccionamiento de OAuth válidos**: `https://srv-autenticacion-1e5m.onrender.com/api/auth/facebook/callback`
 4. **Configuración de la app → Básica**: copiar el **Identificador de la app** y la **Clave secreta** en `FACEBOOK_APP_ID` y `FACEBOOK_APP_SECRET`.
 5. En modo **desarrollo** solo pueden entrar las cuentas con un rol en la app (**Roles de la app → Evaluadores**). Para la revisión, agregar la cuenta que se va a usar en clase.
 
@@ -237,21 +237,24 @@ Se crea un **Web Service por microservicio**, cada uno conectado a **su rama**:
 
 1. **New → Web Service** → conectar el repositorio de GitHub.
 2. **Branch:** `srv-autenticacion` (luego `srv-gestion` y `srv-reportes`).
-3. **Runtime:** Node · **Build Command:** `npm install` · **Start Command:** `npm start` · **Instance type:** Free.
-4. **Environment:** agregar las variables de la sección 5, con `NODE_ENV=production`.
+3. **Runtime:** Node · **Region:** Ohio (la misma región que el proyecto de Supabase) · **Build Command:** `npm install` · **Start Command:** `npm start` · **Instance type:** Free.
+4. **Environment → Add from .env:** pegar las variables de la sección 5 **de ese servicio**, con `NODE_ENV=production`. Conviene revisar después la lista, porque si se pegan las de otro servicio, el despliegue funciona pero Google y Facebook responden 503 ("no está configurado").
 5. **Deploy.** Al terminar, abrir la dirección `https://...onrender.com/`, que debe responder `"estado": "activo"`.
 
-Orden sugerido:
+Render puede pedir una tarjeta aunque el plan sea **Free**: hace una retención temporal de 1 USD para verificar la cuenta y no la cobra.
 
-1. Desplegar `srv-autenticacion` y copiar su dirección.
-2. Con esa dirección, poner `PUBLIC_URL` y `APP_REDIRECT_URL` y registrar las URL de retorno en Google y Facebook.
-3. Desplegar `srv-gestion` y copiar su dirección.
-4. Desplegar `srv-reportes` con `GESTION_URL` apuntando a gestión.
+Orden usado:
+
+1. Desplegar `srv-gestion` y copiar su dirección.
+2. Desplegar `srv-autenticacion`. `PUBLIC_URL` y `APP_REDIRECT_URL` pueden quedar vacías, porque se toman de `RENDER_EXTERNAL_URL`. Registrar sus URL de retorno en Google y Facebook.
+3. Desplegar `srv-reportes` con `GESTION_URL` apuntando a gestión.
 
 - El puerto se toma de `PORT` (Render lo asigna).
+- Cada `git push` a una rama de servicio vuelve a desplegar ese servicio (*Auto-Deploy*).
 - `GET /salud` en autenticación y en gestión comprueba la conexión con Supabase. En reportes comprueba que gestión responda.
 - Render gratuito suspende el servicio tras 15 minutos sin tráfico y tarda cerca de un minuto en despertar. Por eso reportes espera hasta 75 s y reintenta una vez. Antes de una demostración conviene abrir `/` de los tres servicios.
 - El `state` de OAuth, los códigos de un solo uso y los intentos de verificación se guardan en la base de datos, no en memoria, así que sobreviven a reinicios.
+- Facebook a veces llama **varias veces seguidas** al callback con la misma dirección. Solo la primera puede usar el `state`, así que `ControladorOAuth` guarda por 2 minutos la respuesta de cada petición: una repetición idéntica recibe la misma redirección en vez de un error `estado_invalido`.
 
 ## 8. Endpoints
 
@@ -331,7 +334,7 @@ El JWT es igual para los tres métodos de ingreso: firma `HS256`, `sub` (id de l
 - La sesión viaja en el encabezado `Authorization: Bearer <token>`. No se usan cookies.
 - **Correo:** `POST /api/auth/login` devuelve el `token`, que la app guarda (por ejemplo con `expo-secure-store`).
 - **Google / Facebook:**
-  1. La app abre `https://srv-autenticacion-XXXX.onrender.com/api/auth/google` en el navegador del sistema (con Expo: `WebBrowser.openAuthSessionAsync(url, 'miapp://auth')`).
+  1. La app abre `https://srv-autenticacion-1e5m.onrender.com/api/auth/google` en el navegador del sistema (con Expo: `WebBrowser.openAuthSessionAsync(url, 'miapp://auth')`).
   2. El backend hace todo el flujo OAuth y redirige a `APP_REDIRECT_URL?codigo=...`.
   3. La app lee el `codigo` y lo cambia por el JWT con `POST /api/auth/oauth/token`. **El JWT nunca viaja en la URL** y el código vence en 5 minutos.
 - **Errores de OAuth:** si la persona cancela o el proveedor no entrega correo, la redirección trae `?error=acceso_cancelado` (o `correo_no_disponible`, `estado_invalido`, …) y `&mensaje=...`.
