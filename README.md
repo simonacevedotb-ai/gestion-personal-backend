@@ -4,7 +4,7 @@ Backend para una aplicación móvil (React Native) que administra el personal de
 
 El backend se divide en **tres microservicios API REST** independientes. Cada uno está en su propia rama, tiene su propio `package.json` y se despliega por separado en **Render**. Los datos están en **PostgreSQL (Supabase)**.
 
-**Aprendiz:** _(nombre completo)_ · **Ficha:** _(3406204 / 3406211)_ · SENA — Tecnólogo en Análisis y Desarrollo de Software
+**Aprendiz:** Simón Acevedo Taborda · **Ficha:** 3406211 · SENA — Tecnólogo en Análisis y Desarrollo de Software
 
 ---
 
