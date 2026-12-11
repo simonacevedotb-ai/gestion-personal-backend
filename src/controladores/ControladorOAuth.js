@@ -3,6 +3,7 @@
 import { ErrorOAuth } from '../errores/errores.js';
 import { sha256 } from '../utilidades/criptografia.js';
 import { Logger } from '../utilidades/logger.js';
+import { MARCA_MOVIL } from '../servicios/oauth/ServicioOAuth.js';
 import { paginaResultadoOAuth } from '../vistas/paginaResultadoOAuth.js';
 
 const logger = Logger.obtenerInstancia();
@@ -16,17 +17,20 @@ const VIGENCIA_RESPUESTA_CALLBACK_MS = 2 * 60 * 1000;
 export class ControladorOAuth {
   #servicio;
   #appRedirectUrl;
+  #appRedirectUrlMovil;
   #respuestasCallback = new Map(); // huella de la petición → { destino: Promise<string>, vence }
 
-  constructor(servicioOAuth, { appRedirectUrl }) {
+  constructor(servicioOAuth, { appRedirectUrl, appRedirectUrlMovil }) {
     this.#servicio = servicioOAuth;
     this.#appRedirectUrl = appRedirectUrl;
+    this.#appRedirectUrlMovil = appRedirectUrlMovil ?? appRedirectUrl;
   }
 
-  // GET /api/auth/google y /api/auth/facebook
+  // GET /api/auth/google y /api/auth/facebook (con ?app=movil desde el APK)
   iniciar = (proveedor) => async (req, res, next) => {
     try {
-      const urlProveedor = await this.#servicio.iniciar(proveedor);
+      const movil = req.query.app === 'movil';
+      const urlProveedor = await this.#servicio.iniciar(proveedor, { movil });
       res.redirect(302, urlProveedor);
     } catch (error) {
       next(error);
@@ -63,16 +67,20 @@ export class ControladorOAuth {
   // Procesa el callback y devuelve la URL de la app con ?codigo=... o con ?error=...&mensaje=...
   // Nunca lanza: cualquier error se convierte en la URL de error.
   async #resolverCallback(proveedor, consulta) {
+    const movil = typeof consulta?.state === 'string' && consulta.state.endsWith(MARCA_MOVIL);
     try {
       const codigo = await this.#servicio.procesarCallback(proveedor, consulta);
-      return this.#urlApp({ codigo });
+      return this.#urlApp({ codigo }, movil);
     } catch (error) {
       const conocido = error instanceof ErrorOAuth || error?.estado < 500;
       if (!conocido) logger.error('Falló el callback de OAuth', { proveedor, error });
-      return this.#urlApp({
-        error: error instanceof ErrorOAuth ? error.codigo : conocido ? 'solicitud_invalida' : 'error_interno',
-        mensaje: conocido ? error.message : 'No fue posible iniciar sesión. Intente de nuevo.',
-      });
+      return this.#urlApp(
+        {
+          error: error instanceof ErrorOAuth ? error.codigo : conocido ? 'solicitud_invalida' : 'error_interno',
+          mensaje: conocido ? error.message : 'No fue posible iniciar sesión. Intente de nuevo.',
+        },
+        movil,
+      );
     }
   }
 
@@ -119,8 +127,8 @@ export class ControladorOAuth {
     });
   };
 
-  #urlApp(parametros) {
-    const url = new URL(this.#appRedirectUrl);
+  #urlApp(parametros, movil = false) {
+    const url = new URL(movil ? this.#appRedirectUrlMovil : this.#appRedirectUrl);
     for (const [clave, valor] of Object.entries(parametros)) url.searchParams.set(clave, valor);
     return url.toString();
   }

@@ -75,6 +75,7 @@ export function crearContenedor() {
     controladorAutenticacion: new ControladorAutenticacion(servicioAutenticacion),
     controladorOAuth: new ControladorOAuth(servicioOAuth, {
       appRedirectUrl: entorno.appRedirectUrl,
+      appRedirectUrlMovil: entorno.appRedirectUrlMovil,
     }),
   };
 }

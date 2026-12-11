@@ -16,6 +16,8 @@ import { validarObjeto } from '../../validacion/reglas.js';
 
 const MINUTOS_STATE = 10;
 const MINUTOS_CODIGO = 5;
+// El token del state es base64url, así que nunca trae un punto.
+export const MARCA_MOVIL = '.movil';
 
 export class ServicioOAuth {
   #fabrica;
@@ -48,9 +50,10 @@ export class ServicioOAuth {
   }
 
   // Paso 1: devuelve la URL del proveedor a la que se debe redirigir.
-  async iniciar(proveedor) {
+  // Si lo pide la app del celular, el state termina en MARCA_MOVIL para saber a dónde volver.
+  async iniciar(proveedor, { movil = false } = {}) {
     const estrategia = this.#fabrica.crear(proveedor);
-    const estado = generarTokenSeguro();
+    const estado = generarTokenSeguro() + (movil ? MARCA_MOVIL : '');
     await this.#repoOAuth.guardarEstado({
       estadoHash: sha256(estado),
       proveedor: estrategia.nombre,

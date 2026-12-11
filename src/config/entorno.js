@@ -73,6 +73,8 @@ export const entorno = Object.freeze({
     expiraEn: leerDuracionJwt('JWT_EXPIRES_IN', '2h'),
   }),
   appRedirectUrl: leerUrl('APP_REDIRECT_URL', `${urlPublica}/api/auth/oauth/resultado`),
+  // A dónde vuelve OAuth cuando lo pide la app instalada en el celular (APK).
+  appRedirectUrlMovil: leerUrl('APP_REDIRECT_URL_MOVIL', 'gestionpersonalapp://oauth'),
   google: Object.freeze({
     clientId: leer('GOOGLE_CLIENT_ID'),
     clientSecret: leer('GOOGLE_CLIENT_SECRET'),
